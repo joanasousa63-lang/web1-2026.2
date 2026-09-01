@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Tabela</title>
+</head>
+
+<body>
+
+    <h1>Tabela</h1>
+
+    <h2>Dados pessoais</h2>
+
+    <table border="1">
+        <tr>
+            <th>Nome</th>
+            <th>Endereço</th>
+            <th>Data de Nascimento</th>
+            <th>Bairro</th>
+            <th>Cidade</th>
+            <th>CEP</th>
+            <th>Estado</th>
+            <th>Cor favorita</th>
+            <th>Nível de satisfação</th>
+        </tr>
+
+        <tr>
+            <td>Ana</td>
+            <td>Rua das Flores</td>
+            <td>15/03/1998</td>
+            <td>Centro</td>
+            <td>Fortaleza</td>
+            <td>60000-001</td>
+            <td>CE</td>
+            <td>azul</td>
+            <td>95</td>
+        </tr>
+
+        <tr>
+            <td>Marcos</td>
+            <td>Rua Principal</td>
+            <td>22/07/2001</td>
+            <td>Meireles</td>
+            <td>Fortaleza</td>
+            <td>60100-002</td>
+            <td>CE</td>
+            <td>verde</td>
+            <td>85</td>
+        </tr>
+
+        <tr>
+            <td>Juliana</td>
+            <td>Rua do Sol</td>
+            <td>10/11/1997</td>
+            <td>Aldeota</td>
+            <td>Fortaleza</td>
+            <td>60150-003</td>
+            <td>CE</td>
+            <td>rosa</td>
+            <td>90</td>
+        </tr>
+
+        <tr>
+            <td>Rafael</td>
+            <td>Rua Central</td>
+            <td>05/02/2003</td>
+            <td>Parquelândia</td>
+            <td>Fortaleza</td>
+            <td>60450-004</td>
+            <td>CE</td>
+            <td>preto</td>
+            <td>75</td>
+        </tr>
+
+    </table>
+
+
+    <h2>Dados profissionais</h2>
+
+    <table border="1">
+
+        <tr>
+            <th>Natureza do Cargo</th>
+            <th>Área de interesse</th>
+            <th>Mini Currículo</th>
+        </tr>
+
+        <tr>
+            <td>Gerência</td>
+            <td>Administração</td>
+            <td>
+                "Tenho interesse em trabalhar na área de administração
+                e desenvolver meus conhecimentos." - Ana
+            </td>
+        </tr>
+
+        <tr>
+            <td>Recepção</td>
+            <td>Computação</td>
+            <td>
+                "Tenho facilidade com computadores e gosto de trabalhar
+                com atendimento ao público." - Marcos
+            </td>
+        </tr>
+
+        <tr>
+            <td>Financeiro</td>
+            <td>Contabilidade</td>
+            <td>
+                "Tenho interesse pela área financeira e gosto de trabalhar
+                com números." - Juliana
+            </td>
+        </tr>
+
+        <tr>
+            <td>Administrativo</td>
+            <td>Meio Ambiente</td>
+            <td>
+                "Tenho interesse em contribuir para a preservação do meio
+                ambiente e trabalhar em equipe." - Rafael
+            </td>
+        </tr>
+
+    </table>
+
+</body>
+
+</html>
