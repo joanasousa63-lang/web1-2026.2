@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Byte Burger</title>
+<style>
+body { font-family: Arial; background: #fff7ed; margin: 0; }
+header { background: #ea580c; color: white; text-align: center; padding: 15px; }
+main { display: flex; gap: 15px; padding: 15px; }
+section { background: white; padding: 15px; border-radius: 10px; flex: 1; }
+input, select, textarea { width: 100%; padding: 7px; margin-top: 5px; }
+button { padding: 9px; cursor: pointer; }
+#btn-adicionar { background: green; color: white; border: none; }
+.card-pedido { border: 1px solid orange; padding: 10px; margin-top: 10px; border-radius: 8px; }
+.erro { border: 2px solid red; }
+</style>
+</head>
+<body>
+<header><h1>Byte Burger</h1></header>
+<main>
+<section>
+<h2>Novo pedido</h2>
+<div id="mensagens"></div>
+<label>Nome: <input id="nome"></label><br><br>
+<label>Telefone: <input id="telefone"></label><br><br>
+<label>Lanche:
+<select id="lanche">
+<option value="">Selecione...</option>
+<option value="X-Burger" data-preco="22">X-Burger - R$ 22</option>
+<option value="Veggie" data-preco="24">Veggie - R$ 24</option>
+<option value="X-Bacon" data-preco="26">X-Bacon - R$ 26</option>
+<option value="Frango Crocante" data-preco="25">Frango - R$ 25</option>
+</select></label><br><br>
+<p>Tamanho:</p>
+<label><input type="radio" name="tamanho" value="P" data-preco="0"> P</label>
+<label><input type="radio" name="tamanho" value="M" data-preco="3"> M (+3)</label>
+<label><input type="radio" name="tamanho" value="G" data-preco="6"> G (+6)</label><br><br>
+<label>Quantidade: <input type="number" id="quantidade" value="1" min="1" max="10"></label><br><br>
+<p>Adicionais:</p>
+<label><input type="checkbox" name="adicional" value="Bacon" data-preco="4"> Bacon (+4)</label><br>
+<label><input type="checkbox" name="adicional" value="Queijo extra" data-preco="3"> Queijo (+3)</label><br>
+<label><input type="checkbox" name="adicional" value="Ovo" data-preco="2"> Ovo (+2)</label><br>
+<label><input type="checkbox" name="adicional" value="Cheddar" data-preco="5"> Cheddar (+5)</label><br><br>
+<label>Pimenta: <span id="valor-pimenta">3</span>/5 <input type="range" id="pimenta" min="0" max="5" value="3"></label><br><br>
+<p>Entrega:</p>
+<label><input type="radio" name="entrega" value="Retirada"> Retirada</label>
+<label><input type="radio" name="entrega" value="Delivery"> Delivery</label><br><br>
+<label>Horário: <input type="time" id="horario"></label><br><br>
+<label>Obs: <textarea id="observacoes"></textarea></label><br><br>
+<button id="btn-adicionar">Adicionar pedido</button>
+<button id="btn-limpar">Limpar</button>
+</section>
+<section>
+<h2>Pedidos</h2>
+<p id="contador">Nenhum pedido registrado</p>
+<div id="lista-pedidos"></div>
+<p id="total-geral">Total geral: R$ 0,00</p>
+</section>
+</main>
+<script>
+// mostra o valor da pimenta quando mexe no slider
+let pimenta = document.getElementById('pimenta');
+let valorPimenta = document.getElementById('valor-pimenta');
+pimenta.addEventListener('input', function(){
+  valorPimenta.textContent = pimenta.value;
+});
+
+// pega o radio marcado de um grupo
+function pegarRadio(nome){
+  let lista = document.querySelectorAll('input[name="' + nome + '"]');
+  for(let item of lista){
+    if(item.checked) return item;
+  }
+  return null;
+}
+
+// pega os adicionais marcados e soma o preço
+function pegarAdicionais(){
+  let marcados = document.querySelectorAll('input[name="adicional"]:checked');
+  let nomes = [];
+  let soma = 0;
+  marcados.forEach(function(item){
+    nomes.push(item.value);
+    soma += Number(item.dataset.preco);
+  });
+  return { nomes: nomes, soma: soma };
+}
+
+// atualiza contador e total geral lendo os cards
+function atualizarResumo(){
+  let cards = document.querySelectorAll('.card-pedido');
+  let total = 0;
+  cards.forEach(function(c){ total += Number(c.dataset.subtotal); });
+  document.getElementById('contador').textContent = cards.length + ' pedido(s)';
+  if(cards.length === 0) document.getElementById('contador').textContent = 'Nenhum pedido registrado';
+  document.getElementById('total-geral').textContent = 'Total geral: R$ ' + total.toFixed(2).replace('.', ',');
+}
+
+document.getElementById('btn-adicionar').addEventListener('click', function(){
+  document.getElementById('mensagens').innerHTML = '';
+  let nome = document.getElementById('nome');
+  let lanche = document.getElementById('lanche');
+  let tamanho = pegarRadio('tamanho');
+  let entrega = pegarRadio('entrega');
+  let horario = document.getElementById('horario');
+  let erros = [];
+
+  if(nome.value.trim() === '') erros.push('Nome é obrigatório');
+  if(lanche.value === '') erros.push('Escolha um lanche');
+  if(!tamanho) erros.push('Escolha um tamanho');
+  if(!entrega) erros.push('Escolha a entrega');
+  if(horario.value === '') erros.push('Coloque o horário');
+
+  if(erros.length > 0){
+    document.getElementById('mensagens').innerHTML = erros.join('<br>');
+    return;
+  }
+
+  let precoLanche = Number(lanche.options[lanche.selectedIndex].dataset.preco);
+  let precoTamanho = Number(tamanho.dataset.preco);
+  let adicionais = pegarAdicionais();
+  let qtd = Number(document.getElementById('quantidade').value);
+  let subtotal = (precoLanche + precoTamanho + adicionais.soma) * qtd;
+
+  // cria o card do pedido
+  let card = document.createElement('article');
+  card.className = 'card-pedido';
+  card.dataset.subtotal = subtotal;
+
+  let titulo = document.createElement('h3');
+  titulo.textContent = nome.value + ' - ' + lanche.value + ' (' + tamanho.value + ')';
+  card.appendChild(titulo);
+
+  let info = document.createElement('p');
+  info.textContent = 'Qtd: ' + qtd + ' | ' + entrega.value + ' às ' + horario.value + ' | Pimenta: ' + pimenta.value + '/5';
+  card.appendChild(info);
+
+  if(adicionais.nomes.length > 0){
+    let ul = document.createElement('ul');
+    adicionais.nomes.forEach(function(n){
+      let li = document.createElement('li');
+      li.textContent = n;
+      ul.appendChild(li);
+    });
+    card.appendChild(ul);
+  }
+
+  let pSub = document.createElement('p');
+  pSub.textContent = 'Subtotal: R$ ' + subtotal.toFixed(2).replace('.', ',');
+  card.appendChild(pSub);
+
+  let btnRemover = document.createElement('button');
+  btnRemover.textContent = 'Remover';
+  btnRemover.addEventListener('click', function(){
+    card.remove();
+    atualizarResumo();
+  });
+  card.appendChild(btnRemover);
+
+  document.getElementById('lista-pedidos').appendChild(card);
+  atualizarResumo();
+
+  // limpa o form
+  nome.value = ''; document.getElementById('telefone').value = ''; lanche.value = '';
+  document.getElementById('quantidade').value = 1; document.getElementById('observacoes').value = ''; horario.value = '';
+  document.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(e => e.checked = false);
+  pimenta.value = 3; valorPimenta.textContent = '3';
+  nome.focus();
+});
+
+document.getElementById('btn-limpar').addEventListener('click', function(){
+  document.getElementById('nome').value = '';
+  document.getElementById('lanche').value = '';
+  document.getElementById('quantidade').value = 1;
+  document.getElementById('horario').value = '';
+  document.getElementById('observacoes').value = '';
+  document.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(e => e.checked = false);
+});
+</script>
+</body>
+</html>
